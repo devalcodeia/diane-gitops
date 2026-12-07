@@ -26,7 +26,9 @@ l'espace avec un rôle en lecture seule, sans aucun droit sur les objets `Secret
 ## Poser DIANE
 
 1. **L'image**, depuis le dépôt DIANE :
-   `podman build -t ghcr.io/devalcodeia/diane:0.1.0 . && podman push …`
+   construite et publiée par GitHub Actions (`devalcodeia/DIANE`, workflow « Image ») sur
+   `ghcr.io/devalcodeia/diane`, tirée avec le secret `ghcr` de l’espace ; reporter son empreinte
+   dans `environnements/sspcloud/images/diane.yaml`.
 2. **Le client Keycloak** `diane` dans le royaume `sapiens-zi` : client public, PKCE, retour
    `http://localhost:8080/retour`, rôle de client `exploitant-technique` accordé aux agents.
 3. **Le projet et l'application** :

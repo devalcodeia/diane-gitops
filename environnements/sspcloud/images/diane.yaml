@@ -2,6 +2,7 @@
   "image": {
     "depot": "ghcr.io/devalcodeia/diane",
     "etiquette": "0.1.0",
-    "secretTirage": ""
+    "empreinte": "sha256:15a2109633931182bea38f9edf6cbceca13de7e39e7f338a11fdf6d31b4f8d23",
+    "secretTirage": "ghcr"
   }
 }
