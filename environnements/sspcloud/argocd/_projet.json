@@ -1,0 +1,29 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "AppProject",
+  "metadata": {
+    "name": "diane",
+    "namespace": "user-actdef"
+  },
+  "spec": {
+    "description": "DIANE, diagnostic des interfaces externes — produit distinct de SAPIENS",
+    "sourceRepos": [
+      "https://github.com/devalcodeia/diane-gitops.git"
+    ],
+    "destinations": [
+      {
+        "server": "https://kubernetes.default.svc",
+        "namespace": "user-actdef"
+      }
+    ],
+    "clusterResourceWhitelist": [],
+    "namespaceResourceWhitelist": [
+      {"group": "", "kind": "ServiceAccount"},
+      {"group": "", "kind": "Service"},
+      {"group": "", "kind": "ConfigMap"},
+      {"group": "apps", "kind": "Deployment"},
+      {"group": "rbac.authorization.k8s.io", "kind": "Role"},
+      {"group": "rbac.authorization.k8s.io", "kind": "RoleBinding"}
+    ]
+  }
+}

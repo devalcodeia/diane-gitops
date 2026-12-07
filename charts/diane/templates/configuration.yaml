@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "diane.nom" . }}
+  labels: {{- include "diane.etiquettes" . | nindent 4 }}
+data:
+  declaration.yaml: |
+{{- if .Values.declaration }}
+{{ toYaml .Values.declaration | indent 4 }}
+{{- end }}
+  regles.yaml: |
+{{- if .Values.regles }}
+{{ toYaml .Values.regles | indent 4 }}
+{{- end }}

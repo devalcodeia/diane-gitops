@@ -1,0 +1,100 @@
+{{- $k := .Values.acces.keycloak -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "diane.nom" . }}
+  labels: {{- include "diane.etiquettes" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.repliques }}
+  selector:
+    matchLabels: {{- include "diane.selecteur" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "diane.etiquettes" . | nindent 8 }}
+      annotations:
+        diane/ignorer: "true"   # DIANE ne se diagnostique pas lui-même
+        checksum/configuration: {{ include (print $.Template.BasePath "/configuration.yaml") . | sha256sum }}
+        {{- if .Values.supervision.annoncer }}
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: /metriques
+        {{- end }}
+    spec:
+      serviceAccountName: {{ include "diane.nom" . }}
+      {{- with .Values.image.secretTirage }}
+      imagePullSecrets: [{name: {{ . }}}]
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: diane
+          image: "{{ .Values.image.depot }}{{ if .Values.image.empreinte }}@{{ .Values.image.empreinte }}{{ else }}:{{ .Values.image.etiquette }}{{ end }}"
+          imagePullPolicy: {{ .Values.image.politique }}
+          ports:
+            - {name: http, containerPort: 8080}
+          env:
+            - {name: DIANE_NOM_SI, value: {{ .Values.nomSi | default .Release.Namespace | quote }}}
+            - {name: DIANE_ENVIRONNEMENT, value: {{ .Values.environnement | quote }}}
+            - name: DIANE_NAMESPACE
+              valueFrom: {fieldRef: {fieldPath: metadata.namespace}}
+            - {name: DIANE_SELECTEUR_SI, value: {{ include "diane.selecteurTexte" . | quote }}}
+            - {name: DIANE_DECLARATION, value: /etc/diane/declaration.yaml}
+            - {name: DIANE_REGLES, value: /etc/diane/regles.yaml}
+            {{- if .Values.autorites.configMap }}
+            - {name: DIANE_AUTORITES, value: "/etc/diane-autorites/{{ .Values.autorites.cle }}"}
+            {{- end }}
+            - {name: DIANE_CADENCE_DECOUVERTE_S, value: {{ .Values.cadences.decouverteSecondes | quote }}}
+            - {name: DIANE_CADENCE_VERIFICATION_S, value: {{ .Values.cadences.verificationSecondes | quote }}}
+            - {name: DIANE_DELAI_S, value: {{ .Values.delaiSecondes | quote }}}
+            - {name: DIANE_PARALLELISME, value: {{ .Values.parallelisme | quote }}}
+            - {name: DIANE_LIRE_SANTE, value: {{ .Values.sante.lire | quote }}}
+            - {name: DIANE_CHEMIN_SANTE, value: {{ .Values.sante.chemin | quote }}}
+            - {name: DIANE_LIRE_JOURNAUX, value: {{ .Values.journaux.lire | quote }}}
+            - {name: DIANE_OIDC_EMETTEUR, value: {{ $k.emetteur | quote }}}
+            - {name: DIANE_OIDC_EMETTEUR_INTERNE, value: {{ $k.emetteurInterne | quote }}}
+            - {name: DIANE_OIDC_CLIENT, value: {{ $k.client | quote }}}
+            - {name: DIANE_OIDC_ROLE, value: {{ $k.role | quote }}}
+            - {name: DIANE_OIDC_ROLE_SUPERVISION, value: {{ $k.roleSupervision | quote }}}
+            - {name: DIANE_URL_PUBLIQUE, value: {{ .Values.acces.urlPublique | quote }}}
+            - {name: DIANE_SESSION_MINUTES, value: {{ .Values.acces.sessionMinutes | quote }}}
+            {{- if $k.secretClient.nom }}
+            - {name: DIANE_OIDC_SECRET_FICHIER, value: /etc/diane-client/secret}
+            {{- end }}
+          # La sonde de vie ne teste aucune dépendance : sinon le pod redémarrerait à chaque panne qu'il doit montrer
+          livenessProbe:
+            httpGet: {path: /sante/vie, port: http}
+            periodSeconds: 20
+          readinessProbe:
+            httpGet: {path: /sante/vie, port: http}
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources: {{- toYaml .Values.ressources | nindent 12 }}
+          volumeMounts:
+            - {name: configuration, mountPath: /etc/diane, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+            {{- if .Values.autorites.configMap }}
+            - {name: autorites, mountPath: /etc/diane-autorites, readOnly: true}
+            {{- end }}
+            {{- if $k.secretClient.nom }}
+            - {name: client, mountPath: /etc/diane-client, readOnly: true}
+            {{- end }}
+      volumes:
+        - name: configuration
+          configMap: {name: {{ include "diane.nom" . }}}
+        - name: tmp
+          emptyDir: {sizeLimit: 16Mi}
+        {{- if .Values.autorites.configMap }}
+        - name: autorites
+          configMap: {name: {{ .Values.autorites.configMap }}}
+        {{- end }}
+        {{- if $k.secretClient.nom }}
+        - name: client
+          secret:
+            secretName: {{ $k.secretClient.nom }}
+            items: [{key: {{ $k.secretClient.cle }}, path: secret}]
+        {{- end }}

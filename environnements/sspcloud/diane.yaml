@@ -1,0 +1,24 @@
+# DIANE sur SSP Cloud — un seul pod dans l'espace user-actdef, partagé par le socle simulé de
+# SAPIENS et ses deux zones : les composants de SAPIENS (part-of=sapiens) sont internes, les
+# briques du socle sont des interfaces externes, comme en cible (dossier d'architecture de DIANE,
+# « le cas de l'environnement de démonstration »).
+nomSi: SAPIENS
+environnement: sspcloud
+repliques: 1            # 0 pour désactiver ; le dépôt fait foi
+
+selecteurSi:
+  app.kubernetes.io/part-of: sapiens
+
+# Autorités d'essai des zones (échanges internes en HTTPS), ajoutées à celles du système
+autorites:
+  configMap: autorite-zone
+  cle: ca.crt
+
+acces:
+  keycloak:
+    emetteur: "https://user-actdef-sapiens-zi-keycloak.user.lab.sspcloud.fr/realms/sapiens-zi"
+    emetteurInterne: "http://keycloak.user-actdef.svc:8080/realms/sapiens-zi"
+    client: diane
+    role: exploitant-technique
+  # Écran atteint par redirection de port, sans exposition : kubectl port-forward svc/diane 8080
+  urlPublique: "http://localhost:8080"

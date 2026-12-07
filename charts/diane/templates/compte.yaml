@@ -1,0 +1,42 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: {{ include "diane.nom" . }}
+  labels: {{- include "diane.etiquettes" . | nindent 4 }}
+automountServiceAccountToken: true
+---
+# Lecture seule, dans ce namespace seulement. Aucun droit sur les objets Secret, par principe.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ include "diane.nom" . }}-lecture
+  labels: {{- include "diane.etiquettes" . | nindent 4 }}
+rules:
+  - apiGroups: [""]
+    resources: [pods, services, configmaps]
+    verbs: [get, list]
+  - apiGroups: [apps]
+    resources: [deployments, statefulsets, daemonsets]
+    verbs: [get, list]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses, networkpolicies]
+    verbs: [get, list]
+  {{- if .Values.journaux.lire }}
+  - apiGroups: [""]
+    resources: [pods/log]
+    verbs: [get]
+  {{- end }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ include "diane.nom" . }}-lecture
+  labels: {{- include "diane.etiquettes" . | nindent 4 }}
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: {{ include "diane.nom" . }}-lecture
+subjects:
+  - kind: ServiceAccount
+    name: {{ include "diane.nom" . }}
+    namespace: {{ .Release.Namespace }}

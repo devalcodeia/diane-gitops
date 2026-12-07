@@ -1,0 +1,34 @@
+{
+  "apiVersion": "argoproj.io/v1alpha1",
+  "kind": "Application",
+  "metadata": {
+    "name": "diane",
+    "namespace": "user-actdef",
+    "labels": {
+      "app.kubernetes.io/part-of": "diane"
+    }
+  },
+  "spec": {
+    "project": "diane",
+    "source": {
+      "repoURL": "https://github.com/devalcodeia/diane-gitops.git",
+      "targetRevision": "main",
+      "path": "charts/diane",
+      "helm": {
+        "releaseName": "diane",
+        "valueFiles": [
+          "../../environnements/sspcloud/diane.yaml",
+          "../../environnements/sspcloud/images/diane.yaml"
+        ]
+      }
+    },
+    "destination": {
+      "server": "https://kubernetes.default.svc",
+      "namespace": "user-actdef"
+    },
+    "syncPolicy": {
+      "automated": {"prune": true, "selfHeal": true},
+      "retry": {"limit": 5, "backoff": {"duration": "30s"}}
+    }
+  }
+}

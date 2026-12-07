@@ -1,0 +1,78 @@
+# Valeurs de DIANE. Tout a un défaut, sauf l'accès (Keycloak) : sans lui, l'écran n'est pas servi.
+
+nomSi: ""            # nom du SI, figure à l'écran et aux rapports
+environnement: ""    # ex. recette, production
+
+# Désactiver le pod : 0. Le chart, le compte de service et le rôle restent en place.
+repliques: 1
+
+image:
+  depot: diane
+  etiquette: "0.1.0"
+  empreinte: ""       # sha256:… ; l'emporte sur l'étiquette
+  politique: IfNotPresent
+  secretTirage: ""    # secret de tirage du registre, s'il en faut un
+
+# Ce qui est tenu pour interne : les Services du namespace qui portent ces étiquettes.
+# Vide : tout Service du namespace est interne.
+selecteurSi: {}
+#  app.kubernetes.io/part-of: sapiens
+
+# Fichier de déclaration (niveau 1) : partir du premier jet exporté depuis l'écran.
+declaration: {}
+#  interfaces:
+#    - identifiant: IE-04
+#      nom: Passerelle inter-zones
+#      cible: https://passerelle.exemple.invalid:443
+#      criticite: critique
+#      responsable: Équipe passerelle
+
+# Règles de déduction, si les variables du SI suivent une convention propre (voir diane/decouverte/deduction.py).
+regles: {}
+
+# Autorités de confiance pour vérifier les certificats : un ConfigMap existant du namespace.
+autorites:
+  configMap: ""
+  cle: ca.crt
+
+cadences:
+  decouverteSecondes: 300
+  verificationSecondes: 60
+delaiSecondes: 5
+parallelisme: 10
+
+sante:
+  lire: true          # lire la réponse de santé des composants (source 4)
+  chemin: /health
+
+journaux:
+  lire: false         # droit facultatif : les journaux des autres pods peuvent contenir des données sensibles
+
+acces:
+  keycloak:
+    emetteur: ""          # https://keycloak.exemple/realms/<royaume>, tel que le voient les navigateurs
+    emetteurInterne: ""   # la même adresse vue du pod, si elle diffère
+    client: diane
+    role: ""              # rôle exigé pour lire l'écran
+    roleSupervision: ""   # rôle du jeton de service qui lit les indicateurs
+    secretClient:         # secret existant portant le secret du client confidentiel (facultatif)
+      nom: ""
+      cle: secret
+  urlPublique: ""         # adresse de l'écran, pour le retour du Keycloak
+  sessionMinutes: 480
+
+# Comment l'écran est atteint. Par défaut : aucune exposition (redirection de port à la demande).
+exposition:
+  ingress:
+    actif: false
+    classe: ""
+    hote: ""
+    secretTls: ""
+    annotations: {}
+
+supervision:
+  annoncer: false   # annotations de collecte prometheus.io/*
+
+ressources:
+  requests: {cpu: 50m, memory: 96Mi}
+  limits: {memory: 256Mi}

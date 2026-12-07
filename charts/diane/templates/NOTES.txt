@@ -1,0 +1,9 @@
+DIANE est posé dans le namespace {{ .Release.Namespace }} ({{ .Values.repliques }} instance).
+{{- if not (and .Values.acces.keycloak.emetteur .Values.acces.keycloak.role .Values.acces.urlPublique) }}
+
+ATTENTION : l'accès Keycloak n'est pas réglé (acces.keycloak.emetteur, acces.keycloak.role,
+acces.urlPublique). Le diagnostic tourne, mais l'écran n'est pas servi.
+{{- end }}
+
+Écran : {{ if .Values.exposition.ingress.actif }}https://{{ .Values.exposition.ingress.hote }}/{{ else }}kubectl -n {{ .Release.Namespace }} port-forward svc/{{ .Release.Name }} 8080{{ end }}
+Désactiver : repliques: 0 dans le fichier de valeurs, puis pousser.
