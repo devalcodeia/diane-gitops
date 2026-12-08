@@ -28,3 +28,6 @@ exposition:
     actif: true
     classe: onyxia
     hote: user-actdef-diane.user.lab.sspcloud.fr
+    annotations:
+      # La classe onyxia ne remplit pas status.loadBalancer : sans cela, Argo CD reste en Progressing
+      argocd.argoproj.io/ignore-healthcheck: "true"
