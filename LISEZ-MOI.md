@@ -30,10 +30,14 @@ l'espace avec un rôle en lecture seule, sans aucun droit sur les objets `Secret
    `ghcr.io/devalcodeia/diane`, tirée avec le secret `ghcr` de l’espace ; reporter son empreinte
    dans `environnements/sspcloud/images/diane.yaml`.
 2. **Le client Keycloak** `diane` dans le royaume `sapiens-zi` : client public, PKCE, retour
-   `http://localhost:8080/retour`, rôle de client `exploitant-technique` accordé aux agents.
+   `https://user-actdef-diane.user.lab.sspcloud.fr/retour`, rôle de client `exploitant-technique`
+   accordé aux agents.
 3. **Le projet et l'application** :
    `kubectl -n user-actdef apply -f environnements/sspcloud/argocd/_projet.json -f environnements/sspcloud/argocd/diane.json`
-4. **L'écran** : `kubectl -n user-actdef port-forward svc/diane 8080`, puis http://localhost:8080.
+4. **L'écran** : https://user-actdef-diane.user.lab.sspcloud.fr, exposé par une Ingress `onyxia`
+   (`exposition.ingress` dans `environnements/sspcloud/diane.yaml`), accès réservé par Keycloak.
+   La redirection de port vers `localhost:8080` ne marche pas depuis le service VSCode de SSP
+   Cloud, où code-server occupe déjà le port 8080.
 
 ## Désactiver, retirer
 
