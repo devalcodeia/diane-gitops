@@ -21,6 +21,20 @@ rules:
   - apiGroups: [networking.k8s.io]
     resources: [ingresses, networkpolicies]
     verbs: [get, list]
+  # Traitements planifiés, dont les conteneurs ont aussi des interfaces
+  - apiGroups: [batch]
+    resources: [jobs, cronjobs]
+    verbs: [get, list]
+  - apiGroups: [argoproj.io]
+    resources: [cronworkflows, workflowtemplates]
+    verbs: [get, list]
+  # Causes exactes des pannes, et Services sans pod prêt
+  - apiGroups: [""]
+    resources: [events]
+    verbs: [get, list]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list]
   {{- if .Values.journaux.lire }}
   - apiGroups: [""]
     resources: [pods/log]

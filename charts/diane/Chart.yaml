@@ -2,5 +2,5 @@ apiVersion: v2
 name: diane
 description: DIANE — DIAgnostic des iNterfaces Externes. Un pod sans état, en lecture seule, posé dans le namespace du SI.
 type: application
-version: 0.1.1
-appVersion: "0.1.1"
+version: 0.1.2
+appVersion: "0.1.2"

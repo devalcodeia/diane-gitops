@@ -1,8 +1,8 @@
 {
   "image": {
     "depot": "ghcr.io/devalcodeia/diane",
-    "etiquette": "0.1.1",
-    "empreinte": "sha256:67ebcb8ffd64393446a71f07cce894f749ff946d44f46b5b9a113eedf51cab57",
+    "etiquette": "0.1.2",
+    "empreinte": "sha256:7e074d3ed898ca1ee379e1eb68952c7b454c12c0c351e5ab6f89c1cfa3061e29",
     "secretTirage": "ghcr"
   }
 }
