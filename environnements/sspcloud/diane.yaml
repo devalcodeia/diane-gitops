@@ -20,5 +20,11 @@ acces:
     emetteurInterne: "http://keycloak.user-actdef.svc:8080/realms/sapiens-zi"
     client: diane
     role: exploitant-technique
-  # Écran atteint par redirection de port, sans exposition : kubectl port-forward svc/diane 8080
-  urlPublique: "http://localhost:8080"
+  # Écran exposé par une Ingress SSP Cloud ; l'accès reste réservé au rôle exploitant-technique
+  urlPublique: "https://user-actdef-diane.user.lab.sspcloud.fr"
+
+exposition:
+  ingress:
+    actif: true
+    classe: onyxia
+    hote: user-actdef-diane.user.lab.sspcloud.fr
