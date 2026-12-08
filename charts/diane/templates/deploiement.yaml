@@ -21,6 +21,8 @@ spec:
         {{- end }}
     spec:
       serviceAccountName: {{ include "diane.nom" . }}
+      # Sans cela, le Service « diane » injecte DIANE_PORT=tcp://…, que DIANE lit comme son port.
+      enableServiceLinks: false
       {{- with .Values.image.secretTirage }}
       imagePullSecrets: [{name: {{ . }}}]
       {{- end }}
